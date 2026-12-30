@@ -152,7 +152,7 @@ aside input:hover,aside textarea:hover{border-color:#dedee5}
 /* Frosted workspace. Keep the actual sheet and exported art unfiltered. */
 :root{--ice:rgba(255,255,255,.68);--blue:#0565cf;--hair:rgba(49,66,92,.1);--lift:0 5px 18px #3249690b,0 1px 3px #3249690a,inset 0 1px 1px #ffffffb3}
 body{padding:12px;gap:10px;color:#1c2330;background:radial-gradient(ellipse at 0 0,#c4e0ff,transparent 44%),radial-gradient(ellipse at 100% 100%,#ded7fa,transparent 44%),#edf1f6;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;accent-color:var(--blue)}
-body>header,#left,#right,#zone nav,body>footer,body>dialog[aria-label="Мои проекты"]{background:var(--ice);-webkit-backdrop-filter:blur(26px) saturate(140%);backdrop-filter:blur(26px) saturate(140%);border:1px solid #ffffffc9;border-radius:23px;box-shadow:var(--lift)}
+body>header,#left,#right,#zone nav,body>footer,body>dialog:first-of-type{background:var(--ice);-webkit-backdrop-filter:blur(26px) saturate(140%);backdrop-filter:blur(26px) saturate(140%);border:1px solid #ffffffc9;border-radius:23px;box-shadow:var(--lift)}
 body>header{padding:7px 12px 7px 18px;min-height:54px}
 #projects svg path{fill:#0878e8}
 #projects span,#status{color:#535e70}
@@ -185,7 +185,7 @@ body>header{padding:7px 12px 7px 18px;min-height:54px}
 #left,#right{scrollbar-width:thin}
 @media(max-width:990px){body{padding:7px;gap:7px}#zone nav{padding:4px;gap:0}#zone nav button{padding:5px}}
 @media(max-width:870px){body>header{padding:5px 8px}#export,#export:hover{font-size:11px;padding:8px 10px}#left,#right{background:#f9fbfff2;z-index:4}#zone nav{bottom:6px}body>footer button{color:#075eb9;font-weight:550}}
-@media(prefers-reduced-transparency:reduce){body>header,#left,#right,#zone nav,body>footer,body>dialog[aria-label="Мои проекты"]{background:#fafbfe;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){body>header,#left,#right,#zone nav,body>footer,body>dialog:first-of-type{background:#fafbfe;backdrop-filter:none}}
 #status:not(.warning){font-size:12px;color:#48576b}
 #right .layerTools button:last-child{color:#a72725!important}
 #studioLinks button:focus-visible,#zone nav button:focus-visible,header button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
@@ -264,7 +264,7 @@ body{user-select:none;-webkit-user-select:none}input,textarea,[contenteditable],
 #right .fillLine input{width:72px;padding:5px}
 #right .fillLine input[type=color]{width:34px;padding:2px}
 #right .fillLine input[type=number]{width:57px}
-#right .layerTools,body>dialog[aria-label="Мои проекты"]{background:#fff;backdrop-filter:none}
+#right .layerTools,body>dialog:first-of-type{background:#fff;backdrop-filter:none}
 #right .layerTools{z-index:4}
 #right select,.reviewStudio select{max-width:100%;min-width:0;width:100%;text-overflow:ellipsis}
 #right label:has(select){flex-wrap:wrap}
@@ -275,7 +275,7 @@ body .primary,body dialog button.primary,body dialog button.primary:hover,#zone 
 @media(max-width:1066px){#zone nav{padding:4px;gap:0}#zone nav button{padding:6px}}
 @media(max-width:380px){#zone nav button{padding:4px;min-width:24px}}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
-body>dialog[aria-label="Мои проекты"]{width:min(760px,95vw);max-height:90dvh;overflow:auto}
+body>dialog:first-of-type{width:min(760px,95vw);max-height:90dvh;overflow:auto}
 .projectBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:15px}
 .projectBar input{flex:1}
 .projectCard{background:#f3f6fa;border-radius:12px;padding:7px;position:relative;min-width:0}
@@ -294,3 +294,18 @@ dialog button.dismiss::before{content:'×';font-size:17px;margin-right:4px;line-
 #left button:focus-visible,dialog button:focus-visible,#right button:focus-visible{outline:2px solid #0866cd;outline-offset:-2px}
 #left .layerLine button:hover,#left .boardLine button:last-child:hover{background:#dbeaff;color:#064fab}
 body dialog button.primary{background:#066bcc;color:white}
+#language{font-size:12px;font-weight:600;min-width:34px;padding:6px;color:#235daa}html[lang=en] .gesture{font-size:11px}
+.formatSheet{width:min(440px,94vw);max-height:90dvh;overflow:auto}
+.formatSheet>label,.batchList label{display:flex;gap:10px;align-items:center;margin:10px 0}
+.formatSheet>label select,.batchList small{margin-left:auto}
+.formatSheet>label{flex-wrap:wrap}
+.formatSheet select{max-width:100%}
+.formatSheet .fileActions button:disabled{opacity:.5}
+.batchList{background:#f4f7fc;padding:0 12px;border-radius:12px;max-height:24vh;overflow:auto}
+.batchList label:first-child{position:sticky;top:0;background:#f4f7fc;padding:9px 0;margin:0;font-weight:600;border-bottom:1px solid #dde6f0}
+.batchList input{width:16px;height:16px;accent-color:#006bd6}
+.batchList span{overflow-wrap:anywhere}
+.batchList small{white-space:nowrap}
+.fileActions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.formatSheet .fileActions button{background:#ecf4ff;text-align:center;color:#075ab0;padding:11px 5px;margin:0}
+.formatSheet .fileActions button:hover{background:#dbe9fc}

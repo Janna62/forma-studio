@@ -9,7 +9,7 @@ const data={jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'create_forma_de
 const msg=JSON.parse(cp.execSync('node bridge.mjs --stdio',{input:JSON.stringify(data)+'\n',env}))
 const id=JSON.parse(msg.result.content[0].text).id
 browser=await chromium.launch({channel:'chrome',headless:true})
-const t=await browser.newPage({viewport:{width:1065,height:682}});t.setDefaultTimeout(3500)
+const t=await browser.newPage({locale:'ru-RU',viewport:{width:1065,height:682}});t.setDefaultTimeout(3500)
 t.on('pageerror',e=>console.error(e));await t.goto('http://127.0.0.1:41840')
 const layer=name=>t.locator('#layers').getByText(name,{exact:true})
 const click=name=>t.getByText(name,{exact:true}).click()

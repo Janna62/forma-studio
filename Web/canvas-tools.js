@@ -173,7 +173,7 @@ zone.onpointerup=e=>{
  const d=drag;drag=null;marquee.hidden=true
  if(d.type==='create'){
    const f=dragBox(d,e),kind={rect:'R',oval:'O',text:'T'}[d.mode]
-   const a={id:uuid(),kind,x:f.x,y:f.y,w:Math.min(8192,f.w||120),h:Math.min(8192,f.h||120),label:kind==='T'?'Текст':'',ink:kind==='T'?'20232A':'227AF5',size:48,tracking:0}
+   const a={id:uuid(),kind,x:f.x,y:f.y,w:Math.min(8192,f.w||120),h:Math.min(8192,f.h||120),label:kind==='T'?uiText('Текст'):'',ink:kind==='T'?'20232A':'227AF5',size:48,tracking:0}
    if(kind==='T'&&f.w>16)a.wrap=true
    a.w=Math.max(1,a.w);a.h=Math.max(1,a.h)
    setMode('select');change(()=>{board().items.push(a);pick([a])})
@@ -286,7 +286,7 @@ function layerActions(row,a,name){
 function boardRow(b,i){
  const name=b.screenName||'Область '+(i+1),wrap=el('div',$('boards'));wrap.className='boardLine'
  const row=button(wrap,name,()=>{if(secondClick(b))return renameRow(row,name,s=>b.screenName=s);switchBoard(i);boardFocus=true},i===p.active,'▱')
- row.title=name
+ if(b.screenName)row.translate=false;row.title=name
  const del=button(wrap,'×',()=>{if(i!==p.active)switchBoard(i);deleteBoard()})
  del.setAttribute('aria-label','Удалить область '+name);del.title='Удалить область';del.disabled=p.boards.length===1
 }
@@ -408,7 +408,7 @@ async function openHistory(){
    const rows=await versions(p.id)
    if(!rows.length)el('p',d,'Пока нет сохранённых изменений.')
    for(const row of rows){
-     button(d,new Date(row.time).toLocaleString('ru-RU')+' · '+row.doc.title,()=>{
+     button(d,new Date(row.time).toLocaleString(formaLocale)+' · '+row.doc.title,()=>{
        if(dirty||saving)return
        p=structuredClone(row.doc);d.close();dlg.close();create(true)
      })
@@ -456,9 +456,9 @@ function drawProjects(rows){
  },{root:dlg})
  for(const q of rows.filter(q=>!!q.archived===showTrash&&q.title.toLowerCase().includes(searchProjects.value.toLowerCase()))){
    const card=el('div',listBox);card.className='projectCard'
-   const tile=button(card,q.title,()=>showTrash?archiveProject(q):load(q.id),q.id===p.id)
+   const tile=button(card,q.title,()=>showTrash?archiveProject(q):load(q.id),q.id===p.id);tile.translate=false
    tile.dataset.id=q.id;obs.observe(tile)
-   el('small',card,new Date(q.time).toLocaleDateString('ru-RU'))
+   el('small',card,new Date(q.time).toLocaleDateString(formaLocale))
    const actions=el('details',card);el('summary',actions,'•••').setAttribute('aria-label','Меню проекта '+q.title)
    button(actions,showTrash?'Восстановить':'Удалить проект',()=>archiveProject(q))
  }
@@ -548,7 +548,7 @@ function comments(){
    el('h2',d,'Комментарии')
    button(d,'Поставить отметку',()=>{d.close();setMode('comment');status('Нажми в нужном месте холста')})
    for(const q of b.notes||[]){
-     el('p',d,(q.done?'✓ ':'')+q.text+' · '+new Date(q.time).toLocaleString('ru-RU'))
+     el('p',d,(q.done?'✓ ':'')+q.text+' · '+new Date(q.time).toLocaleString(formaLocale))
      button(d,q.done?'Открыть снова':'Решено',()=>{change(()=>q.done=!q.done);list()})
    }
    button(d,'Закрыть',()=>d.close())

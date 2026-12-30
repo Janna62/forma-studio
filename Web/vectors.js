@@ -236,7 +236,7 @@ function svgShape(a,style=''){
  return '<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(a.radius||0)+'" '+style+'/>'
 }
 function transform(a){return 'transform="translate('+a.x+' '+a.y+') rotate('+(a.angle||0)+')"'}
-function exportSVG(b=board(),transparent=false){
+function exportSVG(b=board(),transparent=false,asBlob=false){
  let defs='',body=transparent?'':'<rect width="'+sheetW(b)+'" height="'+sheetH(b)+'" fill="#'+b.paper+'"/>'
  for(const [i,a] of b.items.entries()){
  if(a.hidden)continue
@@ -258,6 +258,7 @@ function exportSVG(b=board(),transparent=false){
  body+=part
  }
  const s='<svg xmlns="http://www.w3.org/2000/svg" width="'+sheetW(b)+'" height="'+sheetH(b)+'" viewBox="0 0 '+sheetW(b)+' '+sheetH(b)+'"><defs>'+defs+'</defs>'+body+'</svg>'
+ if(asBlob)return new Blob([s],{type:'image/svg+xml'})
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));a.download=p.title+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  if(b.items.some(a=>a.glass||a.grain||a.blur||a.inner||a.softness||a.light||a.secondShadow))status('SVG без растровых эффектов. Для точного вида выбери PNG.')
 }

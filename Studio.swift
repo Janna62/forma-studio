@@ -753,6 +753,24 @@ struct Editor: View {
     extra = []
     fit()
   }
+  func exportAllImages(_ format: String) {
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = true
+    panel.canChooseFiles = false
+    panel.canCreateDirectories = true
+    panel.prompt = "Экспортировать"
+    guard panel.runModal() == .OK, let parent = panel.url else { return }
+    let folder = parent.appendingPathComponent("Forma " + format.uppercased() + " " + UUID().uuidString.prefix(8),isDirectory:true)
+    do {
+      try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:false)
+      for (index,sheet) in doc.boards.enumerated() {
+        let name = (sheet.screenName ?? "Область").prefix(48).replacingOccurrences(of:"/",with:"-").replacingOccurrences(of:":",with:"-")
+        let file = folder.appendingPathComponent(String(format:"%02d-",index+1) + name + "." + format)
+        try autoreleasepool { try designBytes([sheet],format).write(to:file,options:.atomic) }
+      }
+      NSWorkspace.shared.activateFileViewerSelecting([folder])
+    } catch { issue = error.localizedDescription }
+  }
   func exportDesign(_ format:String, all:Bool = false) {
     let panel = NSSavePanel()
     panel.allowedContentTypes = [format == "jpeg" ? .jpeg : format == "pdf" ? .pdf : .png]
@@ -1369,6 +1387,8 @@ struct Editor: View {
           Divider()
           Button("PNG") { exportDesign("png") }
           Button("JPEG") { exportDesign("jpeg") }
+          Button("PNG · все области") { exportAllImages("png") }
+          Button("JPEG · все области") { exportAllImages("jpeg") }
           Button("PDF · текущая область") { exportDesign("pdf") }
           Button("PDF · все области") { exportDesign("pdf",all:true) }
         }.fixedSize()
@@ -1720,8 +1740,15 @@ struct Editor: View {
       exit(0)
     }
   }
+  @AppStorage("useWebEditor") private var webEditor = !(Locale.preferredLanguages.first ?? "en").hasPrefix("ru")
   var body: some Scene {
-    Window("Forma Studio", id: "main") { Editor() }.defaultSize(width: 1150, height: 800)
+    Window("Forma Studio", id: "main") {
+      if webEditor { CanvasWorkspace(id:nil).onAppear { WebBridge.start() } }
+      else { Editor() }
+    }.defaultSize(width: 1150, height: 800)
+    .commands { CommandMenu("Editor") {
+      Toggle("Web canvas · English / Русский",isOn:$webEditor)
+    } }
   }
 }
 extension Sheet {

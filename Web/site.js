@@ -1,36 +1,87 @@
+async function exportArtwork(b,format,n,transparent=false){
+ await Promise.all([fontsReady,slideReady(b)])
+ if(format==='svg')return exportSVG(b,transparent,true)
+ if(sheetW(b)*sheetH(b)*n*n>68000000||Math.max(sheetW(b),sheetH(b))*n>16384)throw Error()
+ const result=slideCanvas(b,Math.max(sheetW(b),sheetH(b))*n,transparent&&format==='png',n)
+ try{
+   const blob=await new Promise(resolve=>result.toBlob(resolve,'image/'+format,.94))
+   if(!blob)throw Error()
+   return blob
+ }finally{result.width=result.height=1}
+}
 function designExport(){
  const box=el('dialog',document.body)
  box.className='formatSheet'
  el('h2',box,'Экспорт дизайна')
- const note=el('p',box,'Текущая область · '+sheetW(board())+' × '+sheetH(board())+' пикс.')
+ const note=el('p',box,'')
+ note.setAttribute('role','status')
  const scope=el('select',el('label',box,'Что экспортировать'))
+ scope.setAttribute('aria-label','Что экспортировать')
  el('option',scope,'Вся область').value='board'
  if(multi.size)el('option',scope,'Выделение').value='selection'
+ const pages=p.boards.slice()
+ if(pages.length>1)el('option',scope,'Несколько областей').value='batch'
+ const group=el('div',box);group.className='batchList'
+ function checkRow(label,checked){
+   const row=el('label',group)
+   const input=el('input',row);input.type='checkbox';input.checked=checked
+   el('span',row,label)
+   return input
+ }
+ const all=checkRow('Выбрать все',true)
+ const checks=pages.map((b,i)=>{
+   const input=checkRow(b.screenName||'Область '+(i+1),true)
+   if(b.screenName)input.nextSibling.translate=false
+   el('small',input.parentNode,sheetW(b)+' × '+sheetH(b))
+   return input
+ })
+ const selected=()=>pages.filter((b,i)=>checks[i].checked)
  const scale=el('select',el('label',box,'Масштаб PNG и JPEG'))
  for(const n of [1,2,3])el('option',scale,n+'×').value=n
- for(const [label,format,all] of [['SVG','svg'],['PNG','png'],['JPEG','jpeg'],['PDF · текущая область','pdf'],['PDF · все области','pdf',true]]){
-   button(box,label,async()=>{
-     const name=p.title
-     box.querySelectorAll('button').forEach(q=>q.disabled=true)
-     try{
-       const selectedOnly=!all&&scope.value==='selection'
-       const b=selectedOnly?assetFromSelection(board(),[...multi]):board()
-       if(format==='svg'){await slideReady(b);exportSVG(b,selectedOnly)}
-       else if(format==='pdf')await deckExport(all?p.boards:[b],name,format,t=>note.textContent=t.replace('Слайд','Страница'))
-       else{
-         await Promise.all([fontsReady,slideReady(b)])
-         const n=Number(scale.value)
-         if(sheetW(b)*sheetH(b)*n*n>68000000||Math.max(sheetW(b),sheetH(b))*n>16384)throw Error()
-         const result=slideCanvas(b,Math.max(sheetW(b),sheetH(b))*n,selectedOnly&&format==='png',n)
-         const blob=await new Promise(resolve=>result.toBlob(resolve,'image/'+format,.94))
-         if(!blob)throw Error()
-         deliverFile(blob,name,format)
-       }
-       box.close()
-     }catch{note.textContent='Не удалось создать файл. Проверь изображения и размер макета.'}
-     finally{box.querySelectorAll('button').forEach(q=>q.disabled=false)}
-   })
+ const actions=el('div',box);actions.className='fileActions'
+ let busy=false
+ function refresh(){
+   const batch=scope.value==='batch',count=selected().length
+   group.hidden=!batch
+   all.checked=count===pages.length
+   all.indeterminate=count>0&&!all.checked
+   note.textContent=batch?(uiText('Выбрано')+' '+count+' / '+pages.length+' · ZIP / PDF'):scope.value==='selection'?uiText('Выделение'):'Текущая область · '+sheetW(board())+' × '+sheetH(board())+' пикс.'
+   actions.replaceChildren()
+   for(const format of ['svg','png','jpeg','pdf']){
+     const label=format==='pdf'?(batch?'PDF':'PDF · текущая область'):format.toUpperCase()+(batch?' · ZIP':'')
+     button(actions,label,()=>run(format)).disabled=batch&&!count
+   }
+   if(!batch&&pages.length>1)button(actions,'PDF · все области',()=>run('pdf',true))
  }
+ all.onchange=()=>{for(const c of checks)c.checked=all.checked;refresh()}
+ checks.forEach(c=>c.onchange=refresh)
+ scope.onchange=refresh
+ async function run(format,whole=false){
+   if(busy)return
+   busy=true
+   const name=p.title,batch=!whole&&scope.value==='batch',layer=!whole&&scope.value==='selection'
+   const controls=[...box.querySelectorAll('input,select,button')].filter(q=>!q.disabled)
+   controls.forEach(q=>q.disabled=true)
+   try{
+     const list=whole?pages:batch?selected():[layer?assetFromSelection(board(),[...multi]):board()]
+     if(!list.length)throw Error()
+     if(format==='pdf')await deckExport(list,name,format,t=>note.textContent=t.replace('Слайд','Страница').replace(' из ',' / '))
+     else if(batch){
+       const zip=new JSZip()
+       for(const [i,b] of list.entries()){
+         note.textContent=format.toUpperCase()+' · '+(i+1)+' / '+list.length
+         const stem=(b.screenName||uiText('Область')).replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').slice(0,75)
+         const prefix=String(pages.indexOf(b)+1).padStart(2,'0')
+         zip.file(prefix+'-'+stem+'.'+format,await exportArtwork(b,format,+scale.value))
+       }
+       deliverFile(await zip.generateAsync({type:'blob'}),name,'zip')
+     }else deliverFile(await exportArtwork(list[0],format,+scale.value,layer),name,format)
+     box.close()
+   }catch{note.textContent='Не удалось создать файл. Проверь изображения и размер макета.'}
+   finally{busy=false;controls.forEach(q=>q.disabled=false)}
+ }
+ box.oncancel=e=>{if(busy)e.preventDefault()}
+ refresh()
  figmaExportButtons(box)
  button(box,'Закрыть',()=>box.close())
  box.onclose=()=>box.remove();box.showModal()
@@ -53,7 +104,7 @@ function websiteExample(){
    function shape(kind,layerName,x,y,w,h,ink,more={}){
      items.push({id:uuid(),kind,layerName,x,y,w,h,ink,label:'',size:24,...more})
    }
-   const text=(label,x,y,size,more={})=>shape('T',label,x,y,420,60,dark?white:ink,{size,label,weight:false,...more})
+   const text=(label,x,y,size,more={})=>shape('T',uiText(label),x,y,420,60,dark?white:ink,{size,label:uiText(label),weight:false,...more})
    const link=(label,x,to)=>text(label,x,68,22,to===i?{}:{linkTo:ids[to]})
    text('ORBE',128,68,38,{weight:true,tracking:2})
    link('Главная',910,0);link('Коллекция',1100,1);link('Контакты',1300,2)
@@ -69,11 +120,12 @@ function websiteExample(){
    const linkTo=ids[(i+1)%3]
    shape('R','Кнопка',247,757,342,82,dark?white:ink,{radius:41,linkTo})
    text(['Смотреть коллекцию →','Связаться с нами →','На главную →'][i],247,757,23,{ink:dark?ink:white,linkTo})
-   return {screenID:ids[i],screenName,width:1440,height:920,paper:dark?ink:white,items}
+   return {screenID:ids[i],screenName:uiText(screenName),width:1440,height:920,paper:dark?ink:white,items}
  })
 }
 // This function also runs in the self-contained client file. No external dependencies.
 function showPrototype(root,data,exit){
+ const local=key=>data.labels?.[key]||key
  function make(tag,parent,text){
    const n=document.createElement(tag);if(text!=null)n.textContent=text;parent.append(n);return n
  }
@@ -97,32 +149,32 @@ function showPrototype(root,data,exit){
  const top=make('div',root);top.className='controls'
  const title=make('strong',top)
  let index=0,trail=[]
- const back=action(top,'← Назад',()=>{if(trail.length)open(trail.pop())})
- action(top,'В начало',()=>{trail=[];open(0)})
- const hint=action(top,'Где нажать?',()=>{hint.textContent=stage.classList.toggle('marked')?'Скрыть подсказки':'Где нажать?'})
- if(exit)action(top,'К настройкам',exit)
+ const back=action(top,local('← Назад'),()=>{if(trail.length)open(trail.pop())})
+ action(top,local('В начало'),()=>{trail=[];open(0)})
+ const hint=action(top,local('Где нажать?'),()=>{hint.textContent=stage.classList.toggle('marked')?local('Скрыть подсказки'):local('Где нажать?')})
+ if(exit)action(top,local('К настройкам'),exit)
  else{
    const form=make('dialog',root),heading=make('h2',form),caption=make('p',form)
-   const comment=make('textarea',form);comment.rows=5;comment.placeholder='Комментарий';comment.setAttribute('aria-label','Комментарий')
-   const info=make('p',form,'Передай ответ автору в переписке. Автоматической отправки нет.')
+   const comment=make('textarea',form);comment.rows=5;comment.placeholder=local('Комментарий');comment.setAttribute('aria-label',local('Комментарий'))
+   const info=make('p',form,local('Передай ответ автору в переписке. Автоматической отправки нет.'))
    function decision(label){
-     info.textContent='Передай ответ автору в переписке. Автоматической отправки нет.'
+     info.textContent=local('Передай ответ автору в переписке. Автоматической отправки нет.')
      heading.textContent=label
      caption.textContent=data.title+' · '+data.pages[index].name+' · '+data.version
      form.showModal()
    }
-   action(top,'Нужны правки',()=>decision('Нужны правки'))
-   action(top,'Утвердить макет',()=>decision('Макет утверждён')).className='approve'
-   function result(){return heading.textContent+'\n'+caption.textContent+'\n'+comment.value.trim()+'\n'+new Date().toLocaleString('ru-RU')}
-   action(form,'Скопировать ответ',async()=>{
-     try{await navigator.clipboard.writeText(result());info.textContent='Ответ скопирован. Отправь его автору.'}
-     catch{info.textContent='Браузер не разрешил копирование. Скачай ответ и отправь автору.'}
+   action(top,local('Нужны правки'),()=>decision(local('Нужны правки')))
+   action(top,local('Утвердить макет'),()=>decision(local('Макет утверждён'))).className='approve'
+   function result(){return heading.textContent+'\n'+caption.textContent+'\n'+comment.value.trim()+'\n'+new Date().toLocaleString(data.locale)}
+   action(form,local('Скопировать ответ'),async()=>{
+     try{await navigator.clipboard.writeText(result());info.textContent=local('Ответ скопирован. Отправь его автору.')}
+     catch{info.textContent=local('Браузер не разрешил копирование. Скачай ответ и отправь автору.')}
    })
-   action(form,'Скачать ответ',()=>{
+   action(form,local('Скачать ответ'),()=>{
      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([result()],{type:'text/plain;charset=utf-8'}))
      a.download='Forma-feedback.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
    })
-   action(form,'Закрыть',()=>form.close())
+   action(form,local('Закрыть'),()=>form.close())
  }
  const view=make('div',root);view.className='viewport'
  const stage=make('div',view);stage.className='page'
@@ -133,7 +185,7 @@ function showPrototype(root,data,exit){
    for(const link of page.links){
      const btn=action(stage,'',()=>{trail.push(index);open(link.to)
        if(link.transition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:0,transform:link.transition==='slide'?'translateX(60px)':'none'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})})
-     btn.setAttribute('aria-label','Перейти на экран «'+data.pages[link.to].name+'»')
+     btn.setAttribute('aria-label',local('Перейти на экран «')+data.pages[link.to].name+'»')
      Object.assign(btn.style,{left:link.x+'%',top:link.y+'%',width:link.w+'%',height:link.h+'%',transform:'rotate('+link.angle+'deg)'})
    }
    view.scrollTop=0
@@ -200,8 +252,10 @@ function siteStudio(ids=[]){
        modal.replaceChildren()
        showPrototype(el('div',modal),data,render)
      }else{
+       data.locale=formaLocale
+       data.labels=Object.fromEntries(['← Назад', 'В начало', 'Где нажать?', 'Скрыть подсказки', 'Где нажать?', 'К настройкам', 'Комментарий', 'Комментарий', 'Передай ответ автору в переписке. Автоматической отправки нет.', 'Передай ответ автору в переписке. Автоматической отправки нет.', 'Нужны правки', 'Нужны правки', 'Утвердить макет', 'Макет утверждён', 'Скопировать ответ', 'Ответ скопирован. Отправь его автору.', 'Браузер не разрешил копирование. Скачай ответ и отправь автору.', 'Скачать ответ', 'Закрыть', 'Перейти на экран «'].map(key=>[key,uiText(key)]))
        const safe=JSON.stringify(data).replaceAll('<','\\u003c')
-       const html='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Forma · Согласование</title><body style="margin:0;height:100dvh"><main></main><script>('+showPrototype.toString()+')(document.querySelector("main"),'+safe+')</script></body></html>'
+       const html='<!doctype html><html lang="'+formaLocale+'" ><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+uiText('Forma · Согласование')+'</title><body style="margin:0;height:100dvh"><main></main><script>('+showPrototype.toString()+')(document.querySelector("main"),'+safe+')</script></body></html>'
        deliverFile(new Blob([html],{type:'text/html;charset=utf-8'}),doc.title+' — согласование','html')
        report('Передай HTML-файл клиенту. Ответ клиент отправляет вручную.')
      }

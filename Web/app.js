@@ -35,7 +35,7 @@ function tree(){
  const done=new Set(),all=board().items.slice().reverse()
  for(const a of all){
  const name=a.layerName||a.label||({V:'Контур',R:'Прямоугольник',O:'Эллипс',I:'Фото',T:'Текст'})[a.kind]
- if(find&&!(name+' '+(a.folder||'')).toLowerCase().includes(find))continue
+ if(find&&!((a.layerName||a.label?name:uiText(name))+' '+(a.folder||'')).toLowerCase().includes(find))continue
  const parts=a.folder?a.folder.split('/'):[]
  let closed=false
  for(let n=0;n<parts.length;n++){
@@ -45,13 +45,13 @@ function tree(){
  const row=el('div',list);row.className='branch';row.style.paddingLeft=Math.min(n,4)*9+'px'
  const toggle=button(row,folded.has(path)?'▸':'▾',()=>{if(folded.has(path))folded.delete(path);else folded.add(path);tree()})
  toggle.setAttribute('aria-expanded',String(!folded.has(path)));toggle.setAttribute('aria-label',(folded.has(path)?'Раскрыть ':'Свернуть ')+path)
- button(row,parts[n],()=>{clearSelection();folderSelected=path;for(const q of all)if(belongs(q,path)){multi.add(q.id);selected??=q.id}render()},folderSelected===path)
+ button(row,parts[n],()=>{clearSelection();folderSelected=path;for(const q of all)if(belongs(q,path)){multi.add(q.id);selected??=q.id}render()},folderSelected===path).translate=false
  }
  if(folded.has(path)&&!find){closed=true;break}
  }
  if(closed)continue
  const row=button(list,name,()=>{},a.id===selected||multi.has(a.id),a.hidden?'◌':a.locked?'▣':a.isMask?'◩':{V:'◇',T:'T',R:'□',O:'○',I:'▧'}[a.kind])
- row.style.paddingLeft=8+Math.min(5,parts.length)*9+'px'
+ if(a.layerName||a.label)row.translate=false;row.style.paddingLeft=8+Math.min(5,parts.length)*9+'px'
  row.title=(a.hidden?'Скрыт · ':'')+(a.locked?'Закреплён · ':'')+name
  layerActions(row,a,name)
  }
@@ -300,7 +300,7 @@ async function load(id){
 }
 function create(copy){
  if(saving||dirty&&!copy)return
- p=copy?{...p,title:p.title+' · копия',id:uuid()}:{id:uuid(),title:'Новый проект',active:0,boards:[{width:1080,height:1350,paper:'FFFFFF',items:[]}]}
+ p=copy?{...p,title:p.title+' · копия',id:uuid()}:{id:uuid(),title:uiText('Новый проект'),active:0,boards:[{width:1080,height:1350,paper:'FFFFFF',items:[]}]}
  conflict=false;rev=null;past=[];future=[];selected=null;location.hash=p.id;dlg.close();render();fit();commit()
 }
 $('copy').onclick=()=>create(true);$('new').onclick=()=>create(false)
@@ -693,7 +693,7 @@ function commandPanel(r){
  el('small',box,'Цвет #2455DA · Поворот 15 · По центру · Размер 48 · Замени текст Лето')
  const msg=el('small',box);msg.setAttribute('role','alert')
  const run=button(box,'Выполнить',()=>{
-   const line=field.value.trim(),hex=line.match(/^цвет\s+#?([\da-f]{6})$/i),turn=line.match(/^поворот\s+(-?\d+)$/i),size=line.match(/^размер\s+(\d+)$/i),label=line.match(/^замени текст\s+(.+)$/i),center=/^по центру$/i.test(line)
+   const line=field.value.trim(),hex=line.match(/^(?:цвет|color)\s+#?([\da-f]{6})$/i),turn=line.match(/^(?:поворот|rotate)\s+(-?\d+)$/i),size=line.match(/^(?:размер|size)\s+(\d+)$/i),label=line.match(/^(?:замени текст|replace text)\s+(.+)$/i),center=/^(?:по центру|center)$/i.test(line)
    if(!(hex||turn&&Math.abs(+turn[1])<=180||size&&+size[1]>=1&&+size[1]<=500||label||center)){
      msg.textContent='Проверь команду. Угол от −180 до 180°, размер от 1 до 500 px.';return
    }
@@ -774,7 +774,7 @@ function insertPhoto(data,label){
 }
 
 async function sync(){
- if(document.querySelector('.webStudio,.deckStudio,.reviewStudio,.brandStudio,.assetStudio'))return
+ if(document.querySelector('.formatSheet,.webStudio,.deckStudio,.reviewStudio,.brandStudio,.assetStudio'))return
  const entries=syncList(await(await fetch('/projects')).json())
  if(!p){if(entries.length)await load(entries.find(x=>x.id===location.hash.slice(1))?.id||entries[0].id);else create(false)}
  if(latest&&entries[0]&&latest!==entries[0].id&&entries[0].id!==p.id){const id=entries[0].id;$('incoming').hidden=false;$('incoming').onclick=()=>load(id)}

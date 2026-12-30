@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 struct CanvasWorkspace: NSViewRepresentable {
-  let id:UUID
+  let id:UUID?
   @MainActor final class Delegate:NSObject,WKNavigationDelegate,WKDownloadDelegate,WKUIDelegate {
     var retries = 0
     func webView(_ webView:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error) {
@@ -31,7 +31,7 @@ struct CanvasWorkspace: NSViewRepresentable {
   func makeNSView(context:Context)->WKWebView{
     let view=WKWebView()
     view.navigationDelegate=context.coordinator;view.uiDelegate=context.coordinator
-    view.load(URLRequest(url:URL(string:"http://127.0.0.1:41837/#"+id.uuidString)!))
+    view.load(URLRequest(url:URL(string:"http://127.0.0.1:41837/"+(id.map{"#"+$0.uuidString} ?? ""))!))
     return view
   }
   func updateNSView(_ v:WKWebView,context:Context){}
