@@ -1,0 +1,44 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:18px;font:13px/1.45 Inter,-apple-system,Arial,sans-serif;color:var(--figma-color-text,#212735);background:var(--figma-color-bg,white)}h1{font-size:19px;letter-spacing:-.5px;margin:0 0 15px}p{margin:7px 0 13px}button{display:block;padding:12px 14px;font-size:13px;font-family:inherit;font-weight:600;text-align:left;width:100%;border:0;border-radius:12px;background:#0666cf;color:white;cursor:pointer}#out{color:var(--figma-color-text,#212735);background:var(--figma-color-bg-secondary,#edf3fb)}button:disabled{opacity:.55}button:focus-visible{outline:2px solid #559df5;outline-offset:2px}#status{border-top:1px solid #8c98a938;padding:11px 0;overflow-wrap:anywhere}a{color:var(--figma-color-text-brand,#0561c9);font-weight:600}a[hidden]{display:none}
+</style>
+<h1>Forma Studio Bridge</h1>
+<button id="in">Из Forma → в Figma</button>
+<input hidden type="file" accept=".json,application/json" id="file">
+<p>Выбери файл .forma.json. Каждая область станет новым фреймом на этой странице.</p>
+<button id="out">Из Figma → в Forma</button>
+<p>Выдели фреймы или слои. В Forma открой «Проекты» и импортируй скачанный файл.</p>
+<a id="download" hidden>Скачать файл ещё раз</a>
+<div id="status" role="status">Файлы обрабатываются локально. Сложные эффекты могут измениться.</div>
+<script>
+const el=id=>document.getElementById(id)
+function busy(value){el('in').disabled=el('out').disabled=value}
+function send(data){
+ busy(true);el('download').hidden=true
+ el('status').textContent='Преобразование слоёв…'
+ parent.postMessage({pluginMessage:data},'*')
+}
+el('in').onclick=()=>el('file').click()
+el('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ e.target.value=''
+ try{
+   if(f.size>127000000)throw Error()
+   send({op:'import',doc:JSON.parse(await f.text())})
+ }catch{el('status').textContent='Нужен файл .forma.json до 127 МБ из меню экспорта Forma.'}
+}
+el('out').onclick=()=>send({op:'export'})
+window.onmessage=e=>{
+ if(e.source!==parent||!e.data.pluginMessage)return
+ const m=e.data.pluginMessage;busy(false)
+ if(m.error){el('status').textContent=m.error;return}
+ if(m.doc){
+   const url=el('download')
+   if(url.hasAttribute('href'))URL.revokeObjectURL(url.href)
+   const blob=new Blob([JSON.stringify(m.doc)],{type:'application/json'})
+   url.href=URL.createObjectURL(blob);url.download=m.doc.title.replace(/[/:]/g,'-')+'.forma.json';url.hidden=false;url.click()
+   m.message=blob.size>9900000?'Крупный проект. Открой его в Forma на Mac.':'Файл готов.'
+ }
+ el('status').textContent=[m.message,...m.notes].join(' ')
+}
+</script></html>

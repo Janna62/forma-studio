@@ -1,0 +1,32 @@
+dialog.brandStudio{width:min(1040px,96vw);max-height:94dvh;padding:20px;color:#202338;font-size:14px}
+.brandStudio h2{font-size:21px;margin:0 auto 0 0}
+.kitRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.brandStudio [hidden]{display:none!important}
+.brandStudio button,.brandStudio select,.brandStudio input{font:inherit;color:inherit;background:white;border:1px solid #c8cad8;padding:8px;border-radius:7px;min-height:36px;max-width:100%}
+.brandStudio button{background:#efeff7;cursor:pointer;border-color:transparent;padding:9px 12px}
+.brandStudio button:disabled{opacity:.5}
+.brandStudio button[aria-pressed=true],.brandStudio button.primary{background:#5031b7;color:white}
+.brandStudio button:enabled:hover,.brandStudio :focus-visible{outline:2px solid #8169d9;outline-offset:1px}
+.kitMain{display:grid;grid-template-columns:293px minmax(0,1fr);gap:20px;margin:15px 0}
+.kitForm{display:grid;gap:9px;align-content:start;max-height:64dvh;overflow:auto;padding:4px 10px 4px 3px}
+.kitForm img{max-width:120px;max-height:56px;object-fit:contain}
+.brandStudio label{display:grid;gap:4px;font-size:13px;font-weight:500;min-width:0}
+.brandStudio input,.brandStudio select{min-width:0;width:100%;font-weight:400}
+.brandStudio>.kitRow .kitPicker{width:285px;color:#44435a}
+.kitColors,.kitBrief:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kitColors input{cursor:pointer;padding:1px}
+.brandStudio small,.kitFooter div{font-size:12px;color:#535770;line-height:1.45}
+.kitFrame{height:38dvh;background:#eeeef6;margin:12px 0;border-radius:9px;padding:10px}
+.kitFrame canvas{width:100%;height:100%;object-fit:contain}
+.kitNav{justify-content:center;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.kitFooter{border-top:1px solid #dddfea;padding-top:13px;justify-content:space-between}
+.brandStudio button.kitSave{color:#4934a3;background:#eeebff;font-weight:600}
+@media(max-width:730px){.kitMain{grid-template-columns:1fr}.kitForm{max-height:32dvh}.kitFrame{height:26dvh}.brandStudio button{min-height:44px}.brandStudio>.kitRow .kitPicker{order:3;width:100%}.brandStudio .kitModes button{padding:6px 8px}dialog.brandStudio{padding:12px}}
+
+.brandStudio .kitNav strong{font-size:13px}
+.brandStudio input[type=color]{cursor:pointer}
+.kitForm{scrollbar-gutter:stable}
+.brandStudio .kitSave{min-height:40px}
+.kitForm small,.kitMain small{font-size:13px}
+.brandStudio .kitRow button{font-size:13px}
+@media(max-width:730px){.brandStudio .kitRow button{min-height:44px}}

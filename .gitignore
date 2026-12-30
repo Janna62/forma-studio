@@ -1,0 +1,12 @@
+.DS_Store
+*.app/
+*.zip
+*.dmg
+.env*
+*.pem
+*.key
+node_modules/
+Tests/*.png
+.sync/
+Projects/
+*.forma.json

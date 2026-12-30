@@ -1,0 +1,30 @@
+dialog.reviewStudio{width:min(1040px,96vw);max-height:94dvh;padding:20px;color:#212338;font-size:14px}
+.reviewStudio h2{font-size:20px;margin:0 auto 0 0}
+.rvRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.reviewStudio button,.reviewStudio select{padding:9px 12px;min-height:38px;background:#f0f0f7;border-radius:8px;color:#292941;border:0;font:inherit;cursor:pointer}
+.reviewStudio button.primary{background:#5638bf;color:white}
+.reviewStudio button:disabled{opacity:.5;cursor:default}
+.reviewStudio :focus-visible{outline:2px solid #5035be;outline-offset:1px}
+.rvMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,32%);gap:20px;margin:18px 0}
+.rvStage{min-width:0}
+.rvPreview{background:#edeff5;padding:12px;border-radius:10px;height:clamp(160px,41dvh,465px)}
+.rvPreview canvas{width:100%;height:100%;object-fit:contain}
+.rvDetail{margin-top:15px}
+.rvDetail p{margin:6px 0 10px;line-height:1.45}
+.rvPanel{border-left:1px solid #dedfea;padding-left:16px}
+.rvPanel strong,.rvDetail strong{font-size:16px}
+.reviewStudio small{display:block;color:#545670;font-size:13px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+.rvList{overflow:auto;max-height:49dvh;padding:3px;margin-top:10px}
+.rvList button{text-align:left;display:block;width:100%;border-radius:7px;background:white;padding:10px 9px}
+.rvList span{font-weight:600}
+.rvList .rvProblem span{color:#ac1643}
+.rvList button:hover{background:#f6f6fb}
+.rvList button[aria-pressed=true]{box-shadow:inset 3px 0 #553abe;background:#f0edff}
+.reviewStudio>.rvRow:last-child{border-top:1px solid #dddfea;padding-top:12px}
+.reviewStudio>.rvRow:last-child small{margin-right:auto}
+@media(max-width:690px){dialog.reviewStudio{padding:12px}.rvMain{display:flex;flex-direction:column;gap:10px;margin:10px 0}.rvPanel{padding:0;border:none}.rvPreview{height:24dvh}.rvList{max-height:20dvh}.reviewStudio button{min-height:44px}.reviewStudio select{max-width:100%}.rvRow{gap:6px}}
+
+.reviewStudio>.rvRow select{width:240px;min-width:0}
+.reviewStudio .rvDetail small{overflow-wrap:anywhere}
+.reviewStudio .rvDetail .rvRow small{margin:0}
+@media(max-width:690px){.reviewStudio>.rvRow select{width:100%;order:3}.rvDetail button{flex:1}.rvDetail .rvRow small{flex:1}}

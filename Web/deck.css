@@ -1,0 +1,31 @@
+dialog.deckStudio{width:min(1100px,96vw);max-height:94dvh;padding:20px;color:#202138;background:white}
+.deckBar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.deckStudio h2{margin:0 auto 0 0;font-size:20px}
+.deckStudio button{min-height:38px;background:#efeff7;color:#272942;padding:9px 14px;border:0;border-radius:9px;cursor:pointer}
+.deckStudio button.primary{background:#5436c4;color:white;margin-left:auto}
+.deckStudio button:disabled{opacity:.45}
+.deckStudio button:enabled:hover{box-shadow:inset 0 0 0 2px #8b7bd6}
+.deckStudio :focus-visible{outline:2px solid #6244cf;outline-offset:2px}
+.deckBody{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:22px;margin-top:14px}
+.deckStage{min-width:0}
+.deckFrame{padding:14px;background:#eceef5;border-radius:10px;height:52dvh;cursor:pointer}
+.deckFrame canvas{width:100%;height:100%;object-fit:contain}
+.deckStage .deckBar{justify-content:center;margin-top:12px}
+.deckStage strong{font-size:14px;font-variant-numeric:tabular-nums;min-width:60px;text-align:center}
+.deckTools{max-height:60dvh;overflow:auto;padding:4px}
+.deckTools label,.deckTools small{display:block;margin:11px 0}
+.deckTools input:not([type=color],[type=checkbox]),.deckTools select,.deckTools textarea{display:block;width:100%;padding:8px;margin:4px 0;border-radius:6px;background:white;border:1px solid #bcbfd0;font:inherit}
+.deckTools input:is([type=color],[type=checkbox]){float:right;accent-color:#5436c4}
+.deckTools input[type=checkbox]{width:18px;height:18px}
+.deckTools input[type=color]{height:24px;width:42px}
+.deckTools small,.deckStudio p{font-size:13px;color:#50546e;line-height:1.45}
+.deckTools summary{cursor:pointer;color:#4935aa;padding:13px 0}
+.deckStudio[aria-busy] :is(button,input,select,textarea,summary){pointer-events:none;opacity:.55}
+.deckStudio.deckShow{max-width:none;width:100vw;height:100dvh;max-height:none;border-radius:0;background:#101017;color:white;padding:0}
+.deckShow>.deckBar,.deckShow .deckTools,.deckShow p{display:none}
+.deckShow .deckBody{display:block;margin:0}
+.deckShow .deckFrame{height:calc(100dvh - 62px);background:none;padding:0}
+@media(max-width:740px){.deckBody{grid-template-columns:1fr;gap:6px}.deckFrame{height:29dvh}.deckTools{max-height:32dvh}.deckStudio button{min-height:44px;padding:6px 9px}dialog.deckStudio:not(.deckShow){padding:12px}}
+.deckTools label{min-height:22px;line-height:1.5}
+.deckTools input[type=checkbox]{margin:2px 0}
+.deckTools{scrollbar-gutter:stable}

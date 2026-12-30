@@ -1,0 +1,44 @@
+dialog.assetStudio{width:min(1090px,96vw);max-height:95dvh;padding:19px;color:#22233a;font-size:14px}
+.assetStudio h2{margin:0 auto 0 0;font-size:22px}
+.asRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.assetStudio button,.assetStudio select,.assetStudio input{padding:8px 11px;min-height:38px;max-width:100%;font:inherit;color:inherit;border:1px solid #c6c8d9;background:white;border-radius:8px}
+.assetStudio button{background:#f0f0f7;border:1px solid transparent;cursor:pointer}
+.assetStudio button.active,.assetStudio .asTabs button[aria-pressed=true],.assetStudio button.primary{background:#5032bc;color:white}
+.assetStudio button:disabled{opacity:.54}
+.assetStudio button:hover,.assetStudio :focus-visible{outline:2px solid #826dd8;outline-offset:1px}
+.asTabs{margin:12px 0}
+.asBody{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;border-block:1px solid #e0e1ed;padding:12px 0}
+.asPanel,.asSide{padding:4px;min-width:0;height:60dvh;overflow:auto;scrollbar-gutter:stable}
+.asSide{border-left:1px solid #dddfea;padding:4px 14px}
+.assetStudio label{display:grid;gap:4px;margin:4px 0;font-size:13px;color:#40435b}
+.asGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.asGrid button{padding:6px;display:block;text-align:left;overflow-wrap:anywhere;font-size:13px}
+.asGrid button[aria-pressed=true]{border-color:#593cc2;box-shadow:inset 0 0 0 1px #593cc2;background:#efecff}
+.asGrid button div{height:110px;margin-bottom:7px}
+.asTrends button div{height:175px}
+.asGrid canvas,.asStage canvas{display:block;object-fit:contain;width:100%;height:100%}
+.asStage{height:27dvh;background:repeating-conic-gradient(#ebeaf1 0 25%,#f4f4f9 0 50%) 0/20px 20px;border-radius:8px}
+.assetStudio small{display:block;font-size:13px;line-height:1.45;color:#555973;margin:10px 0}
+.asSide h3{margin:10px 0;font-size:17px}
+.asChips{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;font:11px monospace;margin:10px 0}
+.asSide p{font-size:14px;line-height:1.45;margin:8px 0}
+.asSide a{color:#4c34ae;overflow-wrap:anywhere}
+.asAdjust{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-block:12px}
+.asAdjust input{width:100%;min-width:0;padding:1px;accent-color:#5633c3}
+.asFoot{justify-content:space-between;margin-top:8px}
+@media(max-width:700px){dialog.assetStudio{padding:12px}.asBody{grid-template-columns:1fr;gap:8px}.asPanel,.asSide{height:30dvh;padding:3px;border:0}.asGrid{gap:5px}.asGrid button div{height:86px}.asTabs{gap:4px}.assetStudio button{min-height:44px;padding:7px}.asStage{height:18dvh}.asFoot small{margin:0}.asAdjust label{min-width:0}}
+.asSide{scrollbar-color:#9090a6 #eeeef8}
+.asSide .asRow a{padding:7px 0}
+.asGrid button span{display:block;line-height:1.35}
+.assetStudio button:disabled{cursor:default}
+@media(max-width:700px){.asGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.asGrid.asTrends{grid-template-columns:repeat(3,minmax(0,1fr))}.asTrends button span{font-size:12px}}
+.assetStudio .libControls{padding-bottom:15px;margin-bottom:16px;border-bottom:1px solid #dde4ed}
+.libControls small{display:block;margin-top:8px;line-height:1.45;color:#46576d;overflow-wrap:anywhere}
+.assetStudio .libControls label,.assetStudio .asSide label:has(select){display:grid;gap:6px;font-weight:550;color:#34445b}
+.assetStudio .libControls select,.assetStudio .libControls input,.assetStudio .asSide select{width:100%;min-width:0;border-radius:12px;background:#f5f8fd;border:1px solid #dde5f0;color:#19202d}
+.assetStudio .libControls button{border-radius:24px;background:#e9f2ff;color:#0757af;font-size:13px}
+.assetStudio .libControls button.primary,.assetStudio .asTabs button[aria-pressed=true],.assetStudio button.primary{background:#0767cd;color:white}
+.assetStudio .asPanel label,.assetStudio .asSide label:has(select){grid-template-columns:minmax(0,1fr);justify-content:stretch}
+.assetStudio .asPanel label input:not([type=range]),.assetStudio .asPanel label select,.assetStudio .asSide label select{width:100%;min-width:0}
+.assetStudio .libControls .asRow{margin:9px 0}
+.assetStudio .libControls small,.assetStudio .asSide h3{overflow-wrap:anywhere}
